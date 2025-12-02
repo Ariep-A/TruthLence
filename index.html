@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="index2.html"
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TruthLens</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #46258c 0%, #000000 50%, #283077 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+
+        /* Navigation */
+        nav {
+            background: rgba(22, 25, 54, 0.9);
+            padding: 1.5rem 2rem;
+            box-shadow: 0 2px 10px rgba(0, 123, 255, 0.3);
+            border-bottom: 2px solid #007bff;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #ffffff;
+            text-shadow: 0 0 10px rgba(0, 123, 255, 0.5);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-links button {
+            background: none;
+            border: none;
+            color: #e0e0e0;
+            font-size: 1rem;
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+
+        .nav-links button:hover,
+        .nav-links button.active {
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Home Page */
+        .hero {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+
+        .hero p {
+            font-size: 1.5rem;
+            color: #b0b0b0;
+            margin-bottom: 3rem;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 2rem;
+            border-radius: 15px;
+            border: 2px solid #007bff;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 30px rgba(0, 123, 255, 0.3);
+            border-color: #0056b3;
+        }
+
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            background: #007bff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            font-size: 2.5rem;
+        }
+
+        .feature-card h3 {
+            color: #007bff;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .feature-card p {
+            color: #b0b0b0;
+        }
+
+        /* Detect Page */
+        .upload-section {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 12rem;
+            border-radius: 15px;
+            border: 2px dashed #ffffff;
+            text-align: center;
+            margin-bottom: 2rem;
+            transition: all 0.3s;
+        }
+
+        .upload-section:hover {
+            border-color: #0056b3;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .upload-input {
+            display: none;
+        }
+
+        .upload-btn {
+            background: linear-gradient(135deg, #0062ff, #003392, #006aff);
+            color: white;
+            padding: 5rem 9rem;
+            border:1px solid white;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 123, 255, 0.3);
+        }
+
+        .upload-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 123, 255, 0.5);
+        }
+
+        .upload-btn:active {
+            transform: translateY(0);
+        }
+
+        .image-preview {
+            max-width: 600px;
+            margin: 2rem auto;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 3px solid #007bff;
+            box-shadow: 0 10px 30px rgba(0, 123, 255, 0.3);
+        }
+
+        .image-preview img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .analyze-btn {
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            color: white;
+            padding: 1rem 3rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: block;
+            margin: 2rem auto;
+            transition: all 0.3s;
+        }
+
+        .analyze-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(0, 123, 255, 0.5);
+        }
+
+        .analyze-btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Loading Animation */
+        .loading {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid rgba(0, 123, 255, 0.3);
+            border-top-color: #007bff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Results */
+        .result-container {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 2rem;
+            border-radius: 15px;
+            margin-top: 2rem;
+            animation: slideUp 0.5s;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .result-badge {
+            display: inline-block;
+            padding: 1.5rem 3rem;
+            border-radius: 50px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .result-badge.ai-generated {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            color: white;
+            box-shadow: 0 0 30px rgba(220, 53, 69, 0.5);
+        }
+
+        .result-badge.not-ai {
+            background: linear-gradient(135deg, #28a745, #218838);
+            color: white;
+            box-shadow: 0 0 30px rgba(40, 167, 69, 0.5);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .confidence {
+            font-size: 1.2rem;
+            color: #b0b0b0;
+            margin-bottom: 2rem;
+        }
+
+        .ai-parts {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 1.5rem;
+            border-radius: 10px;
+            border-left: 4px solid #dc3545;
+        }
+
+        .ai-parts h3 {
+            color: #dc3545;
+            margin-bottom: 1rem;
+        }
+
+        .parts-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .part-tag {
+            background: rgba(220, 53, 69, 0.2);
+            color: #dc3545;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            border: 1px solid #dc3545;
+            font-weight: bold;
+        }
+
+        /* Contact Page */
+        /* --- FORM CONTAINER --- */
+    .contact-wrapper {
+        max-width: 420px;
+        margin: auto;
+        padding: 20px;
+        font-family: Arial, sans-serif;
+    }
+
+    .form-group {
+        margin-bottom: 15px;
+    }
+
+    label {
+        font-weight: bold;
+        margin-bottom: 6px;
+        display: block;
+    }
+
+    input, textarea {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #0066ff;
+        border-radius: 10px;
+        font-size: 16px;
+        outline: none;
+        background: #000000;
+        color: rgb(255, 255, 255);
+    }
+
+    textarea {
+        height: 120px;
+        resize: none;
+    }
+
+    /* --- ANIMATED SUBMIT BUTTON --- */
+    #submit-btn {
+        width: 100%;
+        padding: 14px;
+        background: #0078ff;
+        border: none;
+        color: white;
+        font-size: 18px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    #submit-btn:hover {
+        background: #005fcc;
+    }
+
+    /* ripple effect */
+    #submit-btn:active::after {
+        content: "";
+        position: absolute;
+        width: 300%;
+        height: 300%;
+        background: rgba(255,255,255,0.4);
+        border-radius: 50%;
+        animation: ripple 0.4s linear;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+
+    @keyframes ripple {
+        from { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+        to { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+    }
+
+    /* loader animation */
+    #loader {
+        display: none;
+        margin-top: 10px;
+        font-size: 16px;
+        font-weight: bold;
+        color: #0078ff;
+        text-align: center;
+    }
+
+    /* error msg */
+    #error-msg {
+        color: red;
+        margin-top: 10px;
+        text-align: center;
+        display: none;
+    }
+
+    /* --- Mobile-Friendly --- */
+    @media (max-width: 480px) {
+        .contact-wrapper {
+            padding: 15px;
+        }
+
+        input, textarea {
+            font-size: 15px;
+        }
+
+        #submit-btn {
+            font-size: 17px;
+            padding: 12px;
+        }
+    }
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .nav-container {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-links {
+                gap: 1rem;
+            }
+
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero p {
+                font-size: 1.2rem;
+            }
+
+            .features {
+                grid-template-columns: 1fr;
+            }
+
+            .upload-section {
+                padding: 2rem 1rem;
+            }
+
+            .image-preview {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <div class="logo"> TruthLens</div>
+            <div class="nav-links">
+                <button onclick="showPage('home')" class="nav-btn active" id="nav-home">Home</button>
+                <button onclick="showPage('detect')" class="nav-btn" id="nav-detect">Detect</button>
+                <button onclick="showPage('contact')" class="nav-btn" id="nav-contact">Contact</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Home Page -->
+        <div id="home-page" class="page active">
+            <div class="hero">
+                <h1>TruthLens</h1>
+                <p>Detect if your images are AI-generated with advanced analysis</p>
+            </div>
+            <div class="features">
+                <div class="feature-card">
+                    <div class="feature-icon">📸</div>
+                    <h3>Upload Image</h3>
+                    <p>Simply upload any image from your device to start the analysis process</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🔬</div>
+                    <h3>AI Analysis</h3>
+                    <p>Our advanced algorithms analyze every pixel to detect AI patterns</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3>Detailed Results</h3>
+                    <p>Get comprehensive reports showing which parts are AI-generated</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detect Page -->
+        <div id="detect-page" class="page">
+            <div class="upload-section">
+                <h2 style="color: #007bff; margin-bottom: 1rem;">Upload Image for Detection</h2>
+                <p style="color: #b0b0b0; margin-bottom: 2rem;">Select an image to analyze whether it's AI-generated or authentic</p>
+                <input type="file" id="imageInput" class="upload-input" accept="image/*" onchange="handleImageUpload(event)">
+                <label for="imageInput" class="upload-btn">📤 Choose Image</label>
+            </div>
+
+            <div id="imagePreviewContainer" style="display: none;">
+                <div class="image-preview">
+                    <img id="previewImage" src="" alt="Preview">
+                </div>
+                <button class="analyze-btn" onclick="analyzeImage()">🔍 Analyze Image</button>
+            </div>
+
+            <div id="loadingContainer" style="display: none;" class="loading">
+                <div class="spinner"></div>
+                <p style="color: #007bff; font-size: 1.2rem;">Analyzing image... Please wait</p>
+            </div>
+
+            <div id="resultContainer" style="display: none;"></div>
+        </div>
+
+        <!-- Contact Page -->
+        <div id="contact-page" class="page">
+            <div class="contact-container">
+                <div class="contact-header">
+                    <center><h2>Contact Us</h2>
+                    <p style="color: #b0b0b0;">Have questions? We'd love to hear from you!</p>
+                    </center>
+                </div>
+<br>
+             <div class="contact-wrapper">
+    <form id="contact-form" action="https://formspree.io/f/mrbnklqz" method="POST">
+
+        <div class="form-group">
+            <label>Name</label>
+            <input type="text" name="name" required>
+        </div>
+
+        <div class="form-group">
+            <label>Email</label>
+            <input type="email" name="_replyto" required>
+        </div>
+
+        <div class="form-group">
+            <label>Message</label>
+            <textarea name="message" required></textarea>
+        </div>
+
+        <button id="submit-btn" type="submit">Send Message</button>
+
+        <div id="loader">Sending...</div>
+        <div id="error-msg">Something went wrong. Try again!</div>
+ 
+    </form>
+</div>
+<br>
+                <center><div class="contact-info">
+                    <p>support@Truthlens.com</p>
+                    <p>91+ 6381719054</p>
+                </center>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        let uploadedImageData = null;
+
+        // Navigation
+        function showPage(pageName) {
+            const pages = document.querySelectorAll('.page');
+            const navBtns = document.querySelectorAll('.nav-btn');
+            
+            pages.forEach(page => page.classList.remove('active'));
+            navBtns.forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(pageName + '-page').classList.add('active');
+            document.getElementById('nav-' + pageName).classList.add('active');
+        }
+
+        // Image Upload
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    uploadedImageData = e.target.result;
+                    document.getElementById('previewImage').src = e.target.result;
+                    document.getElementById('imagePreviewContainer').style.display = 'block';
+                    document.getElementById('resultContainer').style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Analyze Image
+        async function analyzeImage() {
+            if (!uploadedImageData) return;
+
+            document.getElementById('loadingContainer').style.display = 'block';
+            document.getElementById('resultContainer').style.display = 'none';
+
+            // Simulate API call - Replace with actual backend call
+            setTimeout(() => {
+                const isAI = Math.random() > 0.5;
+                const confidence = Math.floor(Math.random() * 20) + 80;
+                const possibleParts = ['Face', 'Dress', 'Body', 'Background', 'Whole Photo'];
+                const aiParts = [];
+
+                if (isAI) {
+                    const numParts = Math.floor(Math.random() * 4) + 1;
+                    for (let i = 0; i < numParts; i++) {
+                        const part = possibleParts[Math.floor(Math.random() * possibleParts.length)];
+                        if (!aiParts.includes(part)) {
+                            aiParts.push(part);
+                        }
+                    }
+                }
+
+                displayResults(isAI, confidence, aiParts);
+                document.getElementById('loadingContainer').style.display = 'none';
+            }, 2500);
+
+            // Uncomment below to use actual Python backend
+            /*
+            try {
+                const response = await fetch('http://localhost:5000/analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        image: uploadedImageData
+                    })
+                });
+
+                const data = await response.json();
+                displayResults(data.isAI, data.confidence, data.aiParts);
+                document.getElementById('loadingContainer').style.display = 'none';
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('loadingContainer').style.display = 'none';
+                alert('Error analyzing image. Please try again.');
+            }
+            */
+        }
+
+        // Display Results
+        function displayResults(isAI, confidence, aiParts) {
+            const resultContainer = document.getElementById('resultContainer');
+            
+            let html = '<div class="result-container">';
+            html += '<div class="result-header">';
+            
+            if (isAI) {
+                html += '<div class="result-badge ai-generated">🚫 AI Generated</div>';
+                html += '<div class="confidence">Confidence: ' + confidence + '%</div>';
+                
+                if (aiParts.length > 0) {
+                    html += '<div class="ai-parts">';
+                    html += '<h3>🔍 AI-Generated Parts Detected:</h3>';
+                    html += '<div class="parts-grid">';
+                    aiParts.forEach(part => {
+                        html += '<span class="part-tag">' + part + '</span>';
+                    });
+                    html += '</div>';
+                    html += '</div>';
+                }
+            } else {
+                html += '<div class="result-badge not-ai">✅ Not AI Generated</div>';
+                html += '<div class="confidence">Confidence: ' + confidence + '%</div>';
+                html += '<p style="text-align: center; color: #28a745; font-size: 1.1rem;">This image appears to be authentic and not AI-generated.</p>';
+            }
+            
+            html += '</div>';
+            html += '</div>';
+            
+            resultContainer.innerHTML = html;
+            resultContainer.style.display = 'block';
+        }
+    
+        // Contact Form
+    const form = document.getElementById('contact-form');
+    const loader = document.getElementById('loader');
+    const submitBtn = document.getElementById('submit-btn');
+    const errorMsg = document.getElementById('error-msg');
+
+    form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        loader.style.display = "block";
+        submitBtn.disabled = true;
+
+        try {
+            const response = await fetch(form.action, {
+                method: "POST",
+                body: new FormData(form),
+                headers: { 'Accept': 'application/json' }
+            });
+
+            if (response.ok) {
+                window.location.href = "success.html"; 
+            } else {
+                errorMsg.style.display = "block";
+            }
+        } catch (error) {
+            errorMsg.style.display = "block";
+        }
+
+        loader.style.display = "none";
+        submitBtn.disabled = false;
+    })
+            // Reset form
+            event.target.reset();
+
+            // Uncomment below to send to backend
+            /*
+            fetch('http://localhost:5000/contact', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ name, email, message })
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert('Thank you! Your message has been sent.');
+                event.target.reset();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error sending message. Please try again.');
+            );
+            */
+    </script>
+</body>
+</html>
